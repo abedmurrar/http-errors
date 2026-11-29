@@ -1,30 +1,26 @@
+'use strict'
 
 process.env.NO_DEPRECATION = 'http-errors'
 
-var assert = require('assert')
-var util = require('util')
+const { describe, it, before } = require('node:test')
+const assert = require('node:assert')
+const util = require('node:util')
 
-var createError = require('..')
+const createError = require('..')
 
-var isError = typeof Error.isError === 'function'
-  ? Error.isError
-  // eslint-disable-next-line node/no-deprecated-api
-  : typeof util.isError === 'function'
-    // eslint-disable-next-line node/no-deprecated-api
-    ? util.isError
-    // Fallback for Node.js v23: util.isError was removed in Node.js v23 (EOL), and Error.isError was introduced in Node.js v24
-    : function (err) {
-      return err instanceof Error
-    }
+const isError =
+  typeof Error.isError === 'function'
+    ? Error.isError
+    : typeof util.isError === 'function'
+      ? util.isError
+      : // Fallback for Node.js v23: util.isError was removed in Node.js v23 (EOL), and Error.isError was introduced in Node.js v24
+        function (err) {
+          return err instanceof Error
+        }
 
-var itErrorIsError = typeof Error.isError === 'function'
-  ? it
-  : it.skip
+const itErrorIsError = typeof Error.isError === 'function' ? it : it.skip
 
-// eslint-disable-next-line node/no-deprecated-api
-var itUtilIsError = typeof util.isError === 'function'
-  ? it
-  : it.skip
+const itUtilIsError = typeof util.isError === 'function' ? it : it.skip
 
 describe('createError(status)', function () {
   it('should create error object', function () {
@@ -33,10 +29,10 @@ describe('createError(status)', function () {
 
   describe('Extending Existing Errors with HTTP Properties', function () {
     it('should extend existing error without altering its prototype or replacing the object', function () {
-      var nativeError = new Error('This is a test error')
+      const nativeError = new Error('This is a test error')
 
       // Extend the error with HTTP semantics
-      var httpError = createError(404, nativeError, { expose: false })
+      const httpError = createError(404, nativeError, { expose: false })
 
       assert.strictEqual(httpError.status, 404)
       assert.strictEqual(httpError.expose, false)
@@ -52,113 +48,123 @@ describe('createError(status)', function () {
   })
 
   describe('when status 300', function () {
+    let error
+
     before(function () {
-      this.error = createError(300)
+      error = createError(300)
     })
 
     it('should have "message" property of "Multiple Choices"', function () {
-      assert.strictEqual(this.error.message, 'Multiple Choices')
+      assert.strictEqual(error.message, 'Multiple Choices')
     })
 
     it('should have "name" property of "Error"', function () {
-      assert.strictEqual(this.error.name, 'Error')
+      assert.strictEqual(error.name, 'Error')
     })
 
     it('should have "status" property of 300', function () {
-      assert.strictEqual(this.error.status, 300)
+      assert.strictEqual(error.status, 300)
     })
 
     it('should have "statusCode" property of 300', function () {
-      assert.strictEqual(this.error.statusCode, 300)
+      assert.strictEqual(error.statusCode, 300)
     })
   })
 
   describe('when status 404', function () {
+    let error
+
     before(function () {
-      this.error = createError(404)
+      error = createError(404)
     })
 
     it('should have "message" property of "Not Found"', function () {
-      assert.strictEqual(this.error.message, 'Not Found')
+      assert.strictEqual(error.message, 'Not Found')
     })
 
     it('should have "name" property of "NotFoundError"', function () {
-      assert.strictEqual(this.error.name, 'NotFoundError')
+      assert.strictEqual(error.name, 'NotFoundError')
     })
 
     it('should have "status" property of 404', function () {
-      assert.strictEqual(this.error.status, 404)
+      assert.strictEqual(error.status, 404)
     })
 
     it('should have "statusCode" property of 404', function () {
-      assert.strictEqual(this.error.statusCode, 404)
+      assert.strictEqual(error.statusCode, 404)
     })
   })
 
   describe('when status unknown 4xx', function () {
+    let error
+
     before(function () {
-      this.error = createError(499)
+      error = createError(499)
     })
 
     it('should have "message" property of "Bad Request"', function () {
-      assert.strictEqual(this.error.message, 'Bad Request')
+      assert.strictEqual(error.message, 'Bad Request')
     })
 
     it('should have "name" property of "BadRequestError"', function () {
-      assert.strictEqual(this.error.name, 'BadRequestError')
+      assert.strictEqual(error.name, 'BadRequestError')
     })
 
     it('should have "status" property with code', function () {
-      assert.strictEqual(this.error.status, 499)
+      assert.strictEqual(error.status, 499)
     })
 
     it('should have "statusCode" property with code', function () {
-      assert.strictEqual(this.error.statusCode, 499)
+      assert.strictEqual(error.statusCode, 499)
     })
   })
 
   describe('when status unknown 5xx', function () {
+    let error
+
     before(function () {
-      this.error = createError(599)
+      error = createError(599)
     })
 
     it('should have "message" property of "Internal Server Error"', function () {
-      assert.strictEqual(this.error.message, 'Internal Server Error')
+      assert.strictEqual(error.message, 'Internal Server Error')
     })
 
     it('should have "name" property of "InternalServerError"', function () {
-      assert.strictEqual(this.error.name, 'InternalServerError')
+      assert.strictEqual(error.name, 'InternalServerError')
     })
 
     it('should have "status" property with code', function () {
-      assert.strictEqual(this.error.status, 599)
+      assert.strictEqual(error.status, 599)
     })
 
     it('should have "statusCode" property with code', function () {
-      assert.strictEqual(this.error.statusCode, 599)
+      assert.strictEqual(error.statusCode, 599)
     })
   })
 })
 
 describe('createError(status, message)', function () {
+  let error
+
   before(function () {
-    this.error = createError(404, 'missing')
+    error = createError(404, 'missing')
   })
 
   it('should create error object', function () {
-    assert.ok(isError(this.error))
+    assert.ok(isError(error))
   })
 
   it('should have "message" property with message', function () {
-    assert.strictEqual(this.error.message, 'missing')
+    assert.strictEqual(error.message, 'missing')
   })
 
   it('should have "status" property with status', function () {
-    assert.strictEqual(this.error.status, 404)
+    assert.strictEqual(error.status, 404)
   })
 
   it('should have "statusCode" property with status', function () {
-    assert.strictEqual(this.error.statusCode, 404)
+    assert.strictEqual(error.statusCode, 404)
   })
 })
 
@@ -201,7 +207,7 @@ describe('createError.isHttpError(val)', function () {
 
   describe('when val is an instance of HttpError', function () {
     it('should return true', function () {
-      var err = createError(500)
+      const err = createError(500)
 
       assert.ok(err instanceof createError.HttpError)
       assert.strictEqual(createError.isHttpError(err), true)
@@ -210,7 +216,7 @@ describe('createError.isHttpError(val)', function () {
 
   describe('when val is an Error passed to createError', function () {
     it('should return true', function () {
-      var err = createError(500, new Error())
+      const err = createError(500, new Error())
 
       assert.ok(!(err instanceof createError.HttpError))
       assert.strictEqual(createError.isHttpError(err), true)
@@ -220,7 +226,7 @@ describe('createError.isHttpError(val)', function () {
 
 describe('HTTP Errors', function () {
   it('createError(status, props)', function () {
-    var err = createError(404, {
+    const err = createError(404, {
       id: 1
     })
     assert.strictEqual(err.name, 'NotFoundError')
@@ -231,7 +237,7 @@ describe('HTTP Errors', function () {
   })
 
   it('createError(status, props) with status prop', function () {
-    var err = createError(404, {
+    const err = createError(404, {
       id: 1,
       status: 500
     })
@@ -243,7 +249,7 @@ describe('HTTP Errors', function () {
   })
 
   it('createError(status, props) with statusCode prop', function () {
-    var err = createError(404, {
+    const err = createError(404, {
       id: 1,
       statusCode: 500
     })
@@ -255,7 +261,7 @@ describe('HTTP Errors', function () {
   })
 
   it('createError(props)', function () {
-    var err = createError({
+    const err = createError({
       id: 1
     })
     assert.strictEqual(err.name, 'InternalServerError')
@@ -272,7 +278,7 @@ describe('HTTP Errors', function () {
   })
 
   it('createError(msg)', function () {
-    var err = createError('LOL')
+    const err = createError('LOL')
     assert.strictEqual(err.name, 'InternalServerError')
     assert.strictEqual(err.message, 'LOL')
     assert.strictEqual(err.status, 500)
@@ -280,7 +286,7 @@ describe('HTTP Errors', function () {
   })
 
   it('createError(msg, props)', function () {
-    var err = createError('LOL', {
+    const err = createError('LOL', {
       id: 1
     })
     assert.strictEqual(err.name, 'InternalServerError')
@@ -291,9 +297,9 @@ describe('HTTP Errors', function () {
   })
 
   it('createError(err)', function () {
-    var _err = new Error('LOL')
+    let _err = new Error('LOL')
     _err.status = 404
-    var err = createError(_err)
+    let err = createError(_err)
     assert.strictEqual(err, _err)
     assert.strictEqual(err.name, 'Error')
     assert.strictEqual(err.message, 'LOL')
@@ -320,9 +326,9 @@ describe('HTTP Errors', function () {
   })
 
   it('createError(err) with invalid err.status', function () {
-    var _err = new Error('Connection refused')
+    const _err = new Error('Connection refused')
     _err.status = -1
-    var err = createError(_err)
+    const err = createError(_err)
     assert.strictEqual(err, _err)
     assert.strictEqual(err.name, 'Error')
     assert.strictEqual(err.message, 'Connection refused')
@@ -332,9 +338,9 @@ describe('HTTP Errors', function () {
   })
 
   it('createError(err, props)', function () {
-    var _err = new Error('LOL')
+    const _err = new Error('LOL')
     _err.status = 404
-    var err = createError(_err, {
+    const err = createError(_err, {
       id: 1
     })
     assert.strictEqual(err.name, 'Error')
@@ -346,8 +352,8 @@ describe('HTTP Errors', function () {
   })
 
   it('createError(status, err, props)', function () {
-    var _err = new Error('LOL')
-    var err = createError(404, _err, {
+    const _err = new Error('LOL')
+    const err = createError(404, _err, {
       id: 1
     })
     assert.strictEqual(err, _err)
@@ -359,7 +365,7 @@ describe('HTTP Errors', function () {
   })
 
   it('createError(status, msg, props)', function () {
-    var err = createError(404, 'LOL', {
+    const err = createError(404, 'LOL', {
       id: 1
     })
     assert.strictEqual(err.name, 'NotFoundError')
@@ -370,7 +376,7 @@ describe('HTTP Errors', function () {
   })
 
   it('createError(status, msg, { expose: false })', function () {
-    var err = createError(404, 'LOL', {
+    const err = createError(404, 'LOL', {
       expose: false
     })
     assert.strictEqual(err.expose, false)
@@ -378,12 +384,12 @@ describe('HTTP Errors', function () {
 
   it('new createError.HttpError()', function () {
     assert.throws(function () {
-      new createError.HttpError() // eslint-disable-line no-new
+      new createError.HttpError()
     }, /cannot construct abstract class/)
   })
 
   it('new createError.NotFound()', function () {
-    var err = new createError.NotFound()
+    const err = new createError.NotFound()
     assert.strictEqual(err.name, 'NotFoundError')
     assert.strictEqual(err.message, 'Not Found')
     assert.strictEqual(err.status, 404)
@@ -393,7 +399,7 @@ describe('HTTP Errors', function () {
   })
 
   it('new createError.InternalServerError()', function () {
-    var err = new createError.InternalServerError()
+    const err = new createError.InternalServerError()
     assert.strictEqual(err.name, 'InternalServerError')
     assert.strictEqual(err.message, 'Internal Server Error')
     assert.strictEqual(err.status, 500)
@@ -403,7 +409,7 @@ describe('HTTP Errors', function () {
   })
 
   it('new createError["404"]()', function () {
-    var err = new createError['404']()
+    const err = new createError['404']()
     assert.strictEqual(err.name, 'NotFoundError')
     assert.strictEqual(err.message, 'Not Found')
     assert.strictEqual(err.status, 404)
@@ -420,31 +426,29 @@ describe('HTTP Errors', function () {
 
   it('should support err instanceof Error', function () {
     assert(createError(404) instanceof Error)
-    assert((new createError['404']()) instanceof Error)
-    assert((new createError['500']()) instanceof Error)
+    assert(new createError['404']() instanceof Error)
+    assert(new createError['500']() instanceof Error)
   })
 
   it('should support err instanceof exposed constructor', function () {
     assert(createError(404) instanceof createError.NotFound)
     assert(createError(500) instanceof createError.InternalServerError)
-    assert((new createError['404']()) instanceof createError.NotFound)
-    assert((new createError['500']()) instanceof createError.InternalServerError)
-    assert((new createError.NotFound()) instanceof createError.NotFound)
-    assert((new createError.InternalServerError()) instanceof createError.InternalServerError)
+    assert(new createError['404']() instanceof createError.NotFound)
+    assert(new createError['500']() instanceof createError.InternalServerError)
+    assert(new createError.NotFound() instanceof createError.NotFound)
+    assert(new createError.InternalServerError() instanceof createError.InternalServerError)
   })
 
   it('should support err instanceof HttpError', function () {
     assert(createError(404) instanceof createError.HttpError)
-    assert((new createError['404']()) instanceof createError.HttpError)
-    assert((new createError['500']()) instanceof createError.HttpError)
+    assert(new createError['404']() instanceof createError.HttpError)
+    assert(new createError['500']() instanceof createError.HttpError)
   })
 
   itUtilIsError('should support util.isError()', function () {
-    /* eslint-disable node/no-deprecated-api */
     assert(util.isError(createError(404)))
     assert(util.isError(new createError['404']()))
     assert(util.isError(new createError['500']()))
-    /* eslint-enable node/no-deprecated-api */
   })
 
   itErrorIsError('should support Error.isError()', function () {

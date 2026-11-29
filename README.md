@@ -1,12 +1,33 @@
 # http-errors
 
-[![NPM Version][npm-version-image]][npm-url]
-[![NPM Downloads][npm-downloads-image]][node-url]
-[![Node.js Version][node-image]][node-url]
-[![Build Status][ci-image]][ci-url]
-[![Test Coverage][coveralls-image]][coveralls-url]
+[![CI][ci-image]][ci-url]
 
 Create HTTP errors for Express, Koa, Connect, etc. with ease.
+
+## This fork
+
+This is [abedmurrar/http-errors](https://github.com/abedmurrar/http-errors),
+a fork of [jshttp/http-errors](https://github.com/jshttp/http-errors) used
+by [abedmurrar/express](https://github.com/abedmurrar/express). It behaves
+exactly as http-errors 2.0.1 does, for every input (a property test checks
+the errors, constructors and deprecation warnings against the npm
+package), and differs only in how it is built:
+
+  * strict TypeScript in `src/`, compiled to CommonJS (never ESM-only), with
+    a hand-written `index.d.ts`
+  * Node.js 22 or newer
+  * two dependencies, depd and statuses: `inherits` and `setprototypeof`
+    are replaced by `util.inherits` and `Object.setPrototypeOf` (which is
+    what they return in Node.js), and `toidentifier`'s function is ported
+    in, with credit to its author, Douglas Christopher Wilson (MIT)
+  * tests on `node:test`, with 100% coverage, and a benchmark against 2.0.1
+
+`index.d.ts` has the shape of `@types/http-errors` 2.0, with two
+differences: properties beyond the ones listed are `unknown`, not `any`,
+and the 511 constructor is `NetworkAuthenticationRequired`, the name this
+module exports (`@types/http-errors` has `NetworkAuthenticationRequire`).
+
+It is not published to npm: abedmurrar/express vendors it.
 
 ## Install
 
@@ -18,12 +39,14 @@ This is a [Node.js](https://nodejs.org/en/) module available through the
 $ npm install http-errors
 ```
 
+(That installs upstream's package. This fork isn't on npm; see "This fork".)
+
 ## Example
 
 ```js
-var createError = require('http-errors')
-var express = require('express')
-var app = express()
+const createError = require('http-errors')
+const express = require('express')
+const app = express()
 
 app.use(function (req, res, next) {
   if (!req.user) return next(createError(401, 'Please login to view this page.'))
@@ -54,7 +77,7 @@ Create a new error object with the given message `msg`.
 The error object inherits from `createError.HttpError`.
 
 ```js
-var err = createError(404, 'This video does not exist!')
+const err = createError(404, 'This video does not exist!')
 ```
 
 - `status: 500` - the status code as a number
@@ -68,15 +91,14 @@ properties. This will not alter the inheritance of the given
 `error` object, and the modified `error` object is the
 return value.
 
-<!-- eslint-disable no-redeclare -->
-
 ```js
 fs.readFile('foo.txt', function (err, buf) {
   if (err) {
+    let httpError
     if (err.code === 'ENOENT') {
-      var httpError = createError(404, err, { expose: false })
+      httpError = createError(404, err, { expose: false })
     } else {
-      var httpError = createError(500, err)
+      httpError = createError(500, err)
     }
   }
 })
@@ -100,7 +122,7 @@ Create a new error object with the given message `msg`.
 The error object inherits from `createError.HttpError`.
 
 ```js
-var err = new createError.NotFound()
+const err = new createError.NotFound()
 ```
 
 - `code` - the status code as a number
@@ -152,18 +174,15 @@ var err = new createError.NotFound()
 |510        |NotExtended                  |
 |511        |NetworkAuthenticationRequired|
 
+## Benchmark
+
+`npm run bench` compares this fork with http-errors 2.0.1 on the same calls
+(tinybench). CI runs it on every pull request and writes the table to the
+job summary.
+
 ## License
 
 [MIT](LICENSE)
 
-[ci-image]: https://badgen.net/github/checks/jshttp/http-errors/master?label=ci
-[ci-url]: https://github.com/jshttp/http-errors/actions?query=workflow%3Aci
-[coveralls-image]: https://badgen.net/coveralls/c/github/jshttp/http-errors/master
-[coveralls-url]: https://coveralls.io/r/jshttp/http-errors?branch=master
-[node-image]: https://badgen.net/npm/node/http-errors
-[node-url]: https://nodejs.org/en/download
-[npm-downloads-image]: https://badgen.net/npm/dm/http-errors
-[npm-url]: https://npmjs.org/package/http-errors
-[npm-version-image]: https://badgen.net/npm/v/http-errors
-[travis-image]: https://badgen.net/travis/jshttp/http-errors/master
-[travis-url]: https://travis-ci.org/jshttp/http-errors
+[ci-image]: https://github.com/abedmurrar/http-errors/actions/workflows/ci.yml/badge.svg?branch=2.x
+[ci-url]: https://github.com/abedmurrar/http-errors/actions/workflows/ci.yml
