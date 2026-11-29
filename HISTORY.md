@@ -1,3 +1,16 @@
+2.0.2-fork.0 / unreleased
+==========================
+
+  * Fork of http-errors 2.0.1 at abedmurrar/http-errors, with the same behaviour
+  * Strict TypeScript in `src/`, compiled to CommonJS, with hand-written `index.d.ts`
+    in the shape of `@types/http-errors` (extra properties are `unknown`, and 511 is
+    `NetworkAuthenticationRequired`, the exported name)
+  * Requires Node.js 22 or newer
+  * No `var`: `const`, or `let` where reassigned (Biome's `noVar` rule)
+  * Tests on `node:test`, plus a property test against http-errors 2.0.1, and tests
+    that the README and `index.d.ts` constructor lists match the exports
+  * CI: Node.js 22, 24 and 26 on Linux and Windows, 100% coverage, benchmark
+
 2.0.1 / 2025-11-20
 ==================
 

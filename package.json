@@ -1,18 +1,17 @@
 {
   "name": "http-errors",
   "description": "Create HTTP error objects",
-  "version": "2.0.1",
+  "version": "2.0.2-fork.0",
   "author": "Jonathan Ong <me@jongleberry.com> (http://jongleberry.com)",
   "contributors": [
     "Alan Plum <me@pluma.io>",
     "Douglas Christopher Wilson <doug@somethingdoug.com>"
   ],
   "license": "MIT",
-  "repository": "jshttp/http-errors",
-  "funding": {
-    "type": "opencollective",
-    "url": "https://opencollective.com/express"
-  },
+  "repository": "abedmurrar/http-errors",
+  "type": "commonjs",
+  "main": "index.js",
+  "types": "index.d.ts",
   "dependencies": {
     "depd": "~2.0.0",
     "inherits": "~2.0.4",
@@ -21,25 +20,25 @@
     "toidentifier": "~1.0.1"
   },
   "devDependencies": {
-    "eslint": "7.32.0",
-    "eslint-config-standard": "14.1.1",
-    "eslint-plugin-import": "2.32.0",
-    "eslint-plugin-markdown": "2.2.1",
-    "eslint-plugin-node": "11.1.0",
-    "eslint-plugin-promise": "5.2.0",
-    "eslint-plugin-standard": "4.1.0",
-    "mocha": "9.1.3",
-    "nyc": "15.1.0"
+    "@biomejs/biome": "2.6.7",
+    "@types/depd": "^1.1.38",
+    "@types/node": "^22.20.5",
+    "@types/statuses": "^2.0.6",
+    "fast-check": "^4.10.2",
+    "http-errors-2.0.1": "npm:http-errors@2.0.1",
+    "tinybench": "^5.1.0",
+    "typescript": "^7.0.2"
   },
   "engines": {
-    "node": ">= 0.8"
+    "node": ">= 22"
   },
   "scripts": {
-    "lint": "eslint . && node ./scripts/lint-readme-list.js",
-    "test": "mocha --reporter spec",
-    "test-ci": "nyc --reporter=lcov --reporter=text npm test",
-    "test-cov": "nyc --reporter=html --reporter=text npm test",
-    "version": "node scripts/version-history.js && git add HISTORY.md"
+    "build": "tsc -p tsconfig.json",
+    "bench": "npm run build && node benchmark/index.js",
+    "lint": "biome ci .",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json",
+    "test": "npm run build && node --test test/test.js test/exports.js test/property.js",
+    "test-ci": "npm run build && node --test --experimental-test-coverage --test-coverage-include=index.js --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 test/test.js test/exports.js test/property.js"
   },
   "keywords": [
     "http",
@@ -47,6 +46,7 @@
   ],
   "files": [
     "index.js",
+    "index.d.ts",
     "HISTORY.md",
     "LICENSE",
     "README.md"
