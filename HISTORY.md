@@ -5,6 +5,8 @@
   * Strict TypeScript in `src/`, compiled to CommonJS, with hand-written `index.d.ts`
     in the shape of `@types/http-errors` (extra properties are `unknown`, and 511 is
     `NetworkAuthenticationRequired`, the exported name)
+  * `import` sees the same names as in 2.0.1 (`HttpError`, `default`,
+    `isHttpError` and `module.exports`, no `__esModule`)
   * Requires Node.js 22 or newer
   * No `var`: `const`, or `let` where reassigned (Biome's `noVar` rule)
   * Tests on `node:test`, plus a property test against http-errors 2.0.1, and tests

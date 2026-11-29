@@ -24,86 +24,6 @@ const setPrototypeOf = Object.setPrototypeOf
 const statuses = require('statuses') as typeof import('statuses')
 const inherits = (require('node:util') as typeof import('node:util')).inherits
 
-/** An error made or extended by `createError`, or made by a constructor such as `createError.NotFound`. */
-export interface HttpError<N extends number = number> extends Error {
-  status: N
-  statusCode: N
-  expose: boolean
-  headers?: { [key: string]: string } | undefined
-  [key: string]: unknown
-}
-
-/** What `createError` takes after the status: a message, an error to extend, or properties to copy. */
-export type UnknownError = Error | string | { [key: string]: unknown }
-
-/** A constructor such as `createError.NotFound`, called with or without `new`. */
-export interface HttpErrorConstructor<N extends number = number> {
-  (msg?: string): HttpError<N>
-  new (msg?: string): HttpError<N>
-}
-
-/** The `createError` function. */
-export interface CreateHttpError {
-  <N extends number = number>(arg: N, ...rest: UnknownError[]): HttpError<N>
-  (...rest: UnknownError[]): HttpError
-}
-
-/** `createError.isHttpError`. */
-export type IsHttpError = (error: unknown) => error is HttpError
-
-/** The name of each constructor, and its status code. */
-interface Codes {
-  BadRequest: 400
-  Unauthorized: 401
-  PaymentRequired: 402
-  Forbidden: 403
-  NotFound: 404
-  MethodNotAllowed: 405
-  NotAcceptable: 406
-  ProxyAuthenticationRequired: 407
-  RequestTimeout: 408
-  Conflict: 409
-  Gone: 410
-  LengthRequired: 411
-  PreconditionFailed: 412
-  PayloadTooLarge: 413
-  URITooLong: 414
-  UnsupportedMediaType: 415
-  RangeNotSatisfiable: 416
-  ExpectationFailed: 417
-  ImATeapot: 418
-  MisdirectedRequest: 421
-  UnprocessableEntity: 422
-  Locked: 423
-  FailedDependency: 424
-  TooEarly: 425
-  UpgradeRequired: 426
-  PreconditionRequired: 428
-  TooManyRequests: 429
-  RequestHeaderFieldsTooLarge: 431
-  UnavailableForLegalReasons: 451
-  InternalServerError: 500
-  NotImplemented: 501
-  BadGateway: 502
-  ServiceUnavailable: 503
-  GatewayTimeout: 504
-  HTTPVersionNotSupported: 505
-  VariantAlsoNegotiates: 506
-  InsufficientStorage: 507
-  LoopDetected: 508
-  BandwidthLimitExceeded: 509
-  NotExtended: 510
-  NetworkAuthenticationRequired: 511
-}
-
-/** `createError.HttpError`, and each constructor by name and by status code. */
-export type NamedConstructors = { HttpError: HttpErrorConstructor } & {
-  [K in keyof Codes]: HttpErrorConstructor<Codes[K]>
-} & { [K in keyof Codes as `${Codes[K]}`]: HttpErrorConstructor<Codes[K]> }
-
-/** The type of what this module exports. */
-export type CreateHttpErrorModule = CreateHttpError & NamedConstructors & { isHttpError: IsHttpError }
-
 /**
  * An error as this module reads and writes it: any Error, plus the fields
  * it sets (and any others copied from a properties object).
@@ -129,15 +49,28 @@ interface CodeErrorConstructor {
  *
  * module.exports is createError itself, so the properties are set on
  * createError (typed, where module.exports is not) in 2.0.1's order.
+ * `export =` compiles to `module.exports = createError` alone. A file
+ * with an ES `export` (even of types only) would also get tsc's
+ * `__esModule` marker, which `import` then lists as a name; 2.0.1 has
+ * none.
  * @public
  */
 
-module.exports = createError
 createError.HttpError = createHttpErrorConstructor()
 createError.isHttpError = createIsHttpErrorFunction(createError.HttpError)
 
 // Populate exports for all constructors
 populateConstructorExports(createError, statuses.codes, createError.HttpError)
+
+// For Node's `import`, which takes the names it lists from the text of
+// index.js (cjs-module-lexer): it finds `HttpError` and `isHttpError` here,
+// as in 2.0.1. At run time these write to the original exports object,
+// which the `module.exports = createError` that `export =` compiles to (at
+// the end of index.js) replaces. test/property.js checks the names.
+module.exports.HttpError = createError.HttpError
+module.exports.isHttpError = createError.isHttpError
+
+export = createError
 
 /**
  * createError's own properties, read at each call by status code: the
@@ -439,4 +372,96 @@ function toIdentifier(str: string): string {
 
 function toClassName(name: string): string {
   return name.slice(-5) === 'Error' ? name : name + 'Error'
+}
+
+/**
+ * The types this module exports, merged with the function (types only, so
+ * nothing is emitted).
+ * @public
+ */
+
+declare namespace createError {
+  // the value `createError.HttpError` (the interface below shares its
+  // name, which hides the property's type from the assignment above)
+  export let HttpError: ReturnType<typeof createHttpErrorConstructor>
+
+  /** An error made or extended by `createError`, or made by a constructor such as `createError.NotFound`. */
+  export interface HttpError<N extends number = number> extends Error {
+    status: N
+    statusCode: N
+    expose: boolean
+    headers?: { [key: string]: string } | undefined
+    [key: string]: unknown
+  }
+
+  /** What `createError` takes after the status: a message, an error to extend, or properties to copy. */
+  export type UnknownError = Error | string | { [key: string]: unknown }
+
+  /** A constructor such as `createError.NotFound`, called with or without `new`. */
+  export interface HttpErrorConstructor<N extends number = number> {
+    (msg?: string): HttpError<N>
+    new (msg?: string): HttpError<N>
+  }
+
+  /** The `createError` function. */
+  export interface CreateHttpError {
+    <N extends number = number>(arg: N, ...rest: UnknownError[]): HttpError<N>
+    (...rest: UnknownError[]): HttpError
+  }
+
+  /** `createError.isHttpError`. */
+  export type IsHttpError = (error: unknown) => error is HttpError
+
+  /** The name of each constructor, and its status code. */
+  interface Codes {
+    BadRequest: 400
+    Unauthorized: 401
+    PaymentRequired: 402
+    Forbidden: 403
+    NotFound: 404
+    MethodNotAllowed: 405
+    NotAcceptable: 406
+    ProxyAuthenticationRequired: 407
+    RequestTimeout: 408
+    Conflict: 409
+    Gone: 410
+    LengthRequired: 411
+    PreconditionFailed: 412
+    PayloadTooLarge: 413
+    URITooLong: 414
+    UnsupportedMediaType: 415
+    RangeNotSatisfiable: 416
+    ExpectationFailed: 417
+    ImATeapot: 418
+    MisdirectedRequest: 421
+    UnprocessableEntity: 422
+    Locked: 423
+    FailedDependency: 424
+    TooEarly: 425
+    UpgradeRequired: 426
+    PreconditionRequired: 428
+    TooManyRequests: 429
+    RequestHeaderFieldsTooLarge: 431
+    UnavailableForLegalReasons: 451
+    InternalServerError: 500
+    NotImplemented: 501
+    BadGateway: 502
+    ServiceUnavailable: 503
+    GatewayTimeout: 504
+    HTTPVersionNotSupported: 505
+    VariantAlsoNegotiates: 506
+    InsufficientStorage: 507
+    LoopDetected: 508
+    BandwidthLimitExceeded: 509
+    NotExtended: 510
+    NetworkAuthenticationRequired: 511
+  }
+
+  /** `createError.HttpError`, and each constructor by name and by status code. */
+  export type NamedConstructors = { HttpError: HttpErrorConstructor } & {
+    [K in keyof Codes]: HttpErrorConstructor<Codes[K]>
+  } & { [K in keyof Codes as `${Codes[K]}`]: HttpErrorConstructor<Codes[K]> }
+
+  /** The type of what this module exports. */
+  export type CreateHttpErrorModule = CreateHttpError & NamedConstructors & { isHttpError: IsHttpError }
 }
