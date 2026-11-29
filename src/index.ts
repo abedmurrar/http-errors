@@ -11,17 +11,18 @@
  * Module dependencies.
  *
  * Loaded with `require` and typed with `typeof import(...)`, so the compiled
- * output calls them directly, with no interop helpers in between. In Node.js,
- * `inherits` is `util.inherits` and `setprototypeof` is
- * `Object.setPrototypeOf`, so they are typed as those.
+ * output calls them directly, with no interop helpers in between.
+ *
+ * 2.0.1 required `inherits` and `setprototypeof`, which in Node.js are
+ * `util.inherits` and `Object.setPrototypeOf` themselves, so those are used
+ * directly; toIdentifier() is ported from `toidentifier` below.
  * @private
  */
 
 const deprecate = (require('depd') as typeof import('depd'))('http-errors')
-const setPrototypeOf = require('setprototypeof') as typeof Object.setPrototypeOf
+const setPrototypeOf = Object.setPrototypeOf
 const statuses = require('statuses') as typeof import('statuses')
-const inherits = require('inherits') as typeof import('node:util').inherits
-const toIdentifier = require('toidentifier') as (str: string) => string
+const inherits = (require('node:util') as typeof import('node:util')).inherits
 
 /** An error made or extended by `createError`, or made by a constructor such as `createError.NotFound`. */
 export interface HttpError<N extends number = number> extends Error {
@@ -403,6 +404,29 @@ function populateConstructorExports(exports: object, codes: number[], HttpError:
       table[name] = CodeError
     }
   })
+}
+
+/**
+ * Convert a string of words to a JavaScript identifier: each word's first
+ * character upper-cased, the words joined, and every character that isn't
+ * a letter, digit, space or underscore removed.
+ *
+ * Ported from toidentifier 1.0.1 (https://github.com/component/toidentifier),
+ * Copyright(c) 2016 Douglas Christopher Wilson, MIT Licensed.
+ *
+ * @param {string} str
+ * @returns {string}
+ * @private
+ */
+
+function toIdentifier(str: string): string {
+  return str
+    .split(' ')
+    .map(function (token) {
+      return token.slice(0, 1).toUpperCase() + token.slice(1)
+    })
+    .join('')
+    .replace(/[^ _0-9a-z]/gi, '')
 }
 
 /**

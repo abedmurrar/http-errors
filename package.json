@@ -14,10 +14,7 @@
   "types": "index.d.ts",
   "dependencies": {
     "depd": "~2.0.0",
-    "inherits": "~2.0.4",
-    "setprototypeof": "~1.2.0",
-    "statuses": "~2.0.2",
-    "toidentifier": "~1.0.1"
+    "statuses": "~2.0.2"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",

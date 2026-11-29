@@ -10,6 +10,10 @@
   * Tests on `node:test`, plus a property test against http-errors 2.0.1, and tests
     that the README and `index.d.ts` constructor lists match the exports
   * CI: Node.js 22, 24 and 26 on Linux and Windows, 100% coverage, benchmark
+  * deps: remove inherits; use `util.inherits`, which it returns in Node.js
+  * deps: remove setprototypeof; use `Object.setPrototypeOf`, which it returns in Node.js
+  * deps: remove toidentifier; its function is ported into `src/index.ts`
+    (toidentifier 1.0.1, Copyright (c) 2016 Douglas Christopher Wilson, MIT License)
 
 2.0.1 / 2025-11-20
 ==================

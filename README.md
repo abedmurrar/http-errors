@@ -16,6 +16,10 @@ package), and differs only in how it is built:
   * strict TypeScript in `src/`, compiled to CommonJS (never ESM-only), with
     a hand-written `index.d.ts`
   * Node.js 22 or newer
+  * two dependencies, depd and statuses: `inherits` and `setprototypeof`
+    are replaced by `util.inherits` and `Object.setPrototypeOf` (which is
+    what they return in Node.js), and `toidentifier`'s function is ported
+    in, with credit to its author, Douglas Christopher Wilson (MIT)
   * tests on `node:test`, with 100% coverage, and a benchmark against 2.0.1
 
 `index.d.ts` has the shape of `@types/http-errors` 2.0, with two
